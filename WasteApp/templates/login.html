@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LOGIN</title>
+
+  <!-- CSS merged directly -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+
+    * {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .wrapper {
+      display:flex;
+      justify-content:center;
+      align-items: center;
+      height:100vh;
+      width:100%;
+      background:url('https://codingstella.com/wp-content/uploads/2024/01/download-5.jpeg') no-repeat;
+      background-size:cover;
+      background-position:center;
+      animation:animateBg 5s linear infinite;
+    }
+    @keyframes animateBg {
+      100% {
+        filter:hue-rotate(360deg);
+      }
+    }
+    .login-box {
+      position: relative;
+      width: 400px;
+      height: auto;
+      background: transparent;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(15px);
+      padding: 20px;
+    }
+    h2 {
+      font-size:2em;
+      color:#fff;
+      text-align:center;
+    }
+    form p {
+      color: #fff;
+      font-size: 1em;
+    }
+    input {
+      width:100%;
+      height:40px;
+      background:transparent;
+      border:none;
+      outline:none;
+      font-size:1em;
+      color:#fff;
+      padding:5px;
+      border-bottom:1px solid #fff;
+    }
+    button {
+      width:100%;
+      height:40px;
+      margin-top: 15px;
+      background-color:#fff;
+      border:none;
+      border-radius:40px;
+      cursor:pointer;
+      font-size:1em;
+      color:#000;
+      font-weight:500;
+    }
+    .register-link {
+      font-size:.9em;
+      color:#fff;
+      text-align:center;
+      margin:25px 0 10px;
+    }
+    .register-link p a {
+      color:#fff;
+      text-decoration:none;
+      font-weight:600;
+    }
+    .register-link p a:hover {
+      text-decoration:underline;
+    }
+    /* Add space after the first form field (username) */
+.login-box form p:first-of-type {
+    margin-bottom: 24px; /* Adjust as needed */
+}
+    .login-link {
+      font-size:.9em;
+      color:#fff;
+      text-align:center;
+      margin:25px 0 10px;
+    }
+
+    .login-link p a {
+      color:#fff;
+      text-decoration:none;
+      font-weight:600;
+    }
+
+    .login-link p a:hover {
+      text-decoration:underline;
+    }
+
+    /* Error message styles */
+    .error-messages {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    
+    .error-message {
+      background-color: rgba(255, 59, 59, 0.8);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      font-size: 0.9em;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="login-box">
+      <form method="post">
+        {% csrf_token %}
+        <h2>L O G I N </h2>
+        <br>
+        
+        <!-- Display error messages -->
+        {% if messages %}
+          <div class="error-messages">
+            {% for message in messages %}
+              {% if message.tags == 'error' %}
+                <div class="error-message">{{ message }}</div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+        
+        <br>
+        {{ form.as_p }}
+        <button type="submit">LOGIN</button>
+
+        <div class="login-link">
+          <p>Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+          <p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!-- Template partial for displaying individual request items -->
+<div class="card request-item status-{{ request.status }}">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title mb-0">
+                        Request #{{ request.id }}
+                        <span class="badge bg-{% if request.status == 'pending' %}warning{% elif request.status == 'scheduled' %}info{% else %}success{% endif %} ms-2">
+                            {{ request.get_status_display }}
+                        </span>
+                    </h6>
+                    <small class="text-muted">{{ request.created_at|date:"M d, Y g:i A" }}</small>
+                </div>
+
+                <!-- User Information -->
+                <div class="user-info">
+                    <strong><i class="fas fa-user"></i> {{ request.user.first_name }} {{ request.user.last_name }}</strong>
+                    {% if request.user.profile %}
+                        <br><small><i class="fas fa-phone"></i> {{ request.user.profile.phone_number }}</small>
+                        <br><small><i class="fas fa-envelope"></i> {{ request.user.email }}</small>
+                    {% endif %}
+                </div>
+
+                <p class="card-text mb-2"><strong>Description:</strong> {{ request.description }}</p>
+                <p class="card-text mb-2"><strong>Location:</strong> {{ request.location }}</p>
+
+                {% if request.scheduled_date %}
+                    <p class="card-text mb-2 text-info">
+                        <i class="fas fa-calendar-alt"></i> <strong>Scheduled:</strong> {{ request.scheduled_date|date:"M d, Y g:i A" }}
+                    </p>
+                {% endif %}
+
+                {% if request.assigned_worker %}
+                    <p class="card-text mb-2 text-success">
+                        <i class="fas fa-user-tie"></i> <strong>Worker:</strong> {{ request.assigned_worker.name }}
+                        <small>({{ request.assigned_worker.phone_number }})</small>
+                    </p>
+                {% endif %}
+
+                {% if request.admin_notes %}
+                    <p class="card-text mb-2">
+                        <strong>Admin Notes:</strong> {{ request.admin_notes }}
+                    </p>
+                {% endif %}
+
+                {% if request.completed_at %}
+                    <p class="card-text mb-2 text-success">
+                        <i class="fas fa-check-circle"></i> <strong>Completed:</strong> {{ request.completed_at|date:"M d, Y g:i A" }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4 text-end">
+                {% if request.photo %}
+                    <img src="{{ request.photo.url }}" alt="Request photo" class="img-thumbnail mb-2" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center bg-light text-muted mb-2" style="width: 150px; height: 150px; border-radius: 8px;">
+                        <i class="fas fa-image fa-2x"></i><br>
+                        <small>No photo</small>
+                    </div>
+                {% endif %}
+
+                <div class="d-grid">
+                    <a href="{% url 'admin_schedule_request' request.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-edit"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

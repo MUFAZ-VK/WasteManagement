@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resident Dashboard - Smart Waste Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(16,16,16,0.25) 100%) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            padding: 1rem 0;
+            position: relative;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            color: #4CAF50 !important;
+            transform: translateY(-1px);
+        }
+        
+        .navbar-brand i {
+            color: #4CAF50;
+            margin-right: 0.5rem;
+            font-size: 1.6rem;
+            animation: spin 20s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+        }
+        .request-card {
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+        .request-card:hover {
+            transform: translateY(-2px);
+        }
+        .status-pending { border-left: 4px solid #ffc107; }
+        .status-scheduled { border-left: 4px solid #0dcaf0; }
+        .status-completed { border-left: 4px solid #198754; }
+        
+        /* User dropdown styling */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+            z-index: 10000;
+        }
+        
+        .username-display {
+            display: flex;
+            align-items: center;
+            color: #fff;
+            cursor: pointer;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .username-display:hover {
+            background: linear-gradient(145deg, rgba(76,175,80,0.3), rgba(76,175,80,0.1));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.3);
+            border-color: rgba(76,175,80,0.5);
+        }
+        
+        .username-display i.fa-user-circle {
+            font-size: 1.8rem;
+            margin-right: 0.8rem;
+            color: #4CAF50;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .dropdown-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .user-dropdown:hover .dropdown-icon,
+        .user-dropdown.active .dropdown-icon {
+            transform: rotate(180deg);
+        }
+        
+        .dropdown-menu {
+            position: fixed !important;
+            top: auto !important;
+            right: 1rem !important;
+            background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(248,249,250,0.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(76,175,80,0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 10px 20px rgba(76,175,80,0.1);
+            min-width: 280px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-15px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 99999 !important;
+            margin-top: 5rem;
+            display: block;
+            overflow: visible;
+        }
+        
+        .user-dropdown:hover .dropdown-menu,
+        .user-dropdown.active .dropdown-menu {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) scale(1) !important;
+        }
+        
+        .dropdown-item-header {
+            padding: 1.5rem 1.8rem 1rem;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 1rem;
+            border-bottom: 2px solid rgba(76,175,80,0.1);
+            margin: 0;
+            background: linear-gradient(90deg, rgba(76,175,80,0.05), transparent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.2rem 1.8rem;
+            color: #2c3e50;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 0;
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(76,175,80,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: #fff;
+            transform: translateX(8px);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.2);
+        }
+        
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+        
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-recycle me-2"></i>Smart Waste Tracker
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="user-dropdown">
+                    <div class="username-display">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <span>{{ user.username }}</span>
+                        <i class="fas fa-chevron-down dropdown-icon ms-2"></i>
+                    </div>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-item-header">
+                            {% if user.first_name or user.last_name %}
+                                {{ user.first_name }} {{ user.last_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'logout' %}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-plus-circle me-2"></i>Submit New Waste Request</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">Waste Description</label>
+                                {{ form.description }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.location.id_for_label }}" class="form-label">Pickup Location</label>
+                                {{ form.location }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.photo.id_for_label }}" class="form-label">Photo (Optional)</label>
+                                {{ form.photo }}
+                                <div class="form-text">Upload a photo to help us understand your waste pickup needs.</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-list me-2"></i>Your Requests</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if requests %}
+                            {% for request in requests %}
+                                <div class="card request-card status-{{ request.status }}">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="card-title mb-1">
+                                                    Request #{{ request.id }}
+                                                    <span class="badge bg-{% if request.status == 'pending' %}warning{% elif request.status == 'scheduled' %}info{% else %}success{% endif %} ms-2">
+                                                        {{ request.get_status_display }}
+                                                    </span>
+                                                </h6>
+                                                <p class="card-text small mb-1">{{ request.description|truncatewords:10 }}</p>
+                                                <p class="card-text small text-muted mb-1">
+                                                    <i class="fas fa-map-marker-alt"></i> {{ request.location|truncatewords:5 }}
+                                                </p>
+                                                {% if request.scheduled_date %}
+                                                    <p class="card-text small text-info mb-1">
+                                                        <i class="fas fa-calendar-alt"></i> Scheduled: {{ request.scheduled_date|date:"M d, Y g:i A" }}
+                                                    </p>
+                                                {% endif %}
+                                                {% if request.assigned_worker %}
+                                                    <p class="card-text small text-success mb-1">
+                                                        <i class="fas fa-user"></i> Worker: {{ request.assigned_worker.name }}
+                                                    </p>
+                                                {% endif %}
+                                                {% if request.completed_at and request.status == 'completed' %}
+                                                    <p class="card-text small text-success mb-1">
+                                                        <i class="fas fa-check-circle"></i> Completed: {{ request.completed_at|date:"M d, Y g:i A" }}
+                                                    </p>
+                                                {% endif %}
+                                            </div>
+                                            {% if request.photo %}
+                                                <img src="{{ request.photo.url }}" alt="Request photo" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock"></i> Created: {{ request.created_at|date:"M d, Y g:i A" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                                <p>No requests yet. Submit your first waste pickup request!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Robust user dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const userDropdown = document.querySelector('.user-dropdown');
+            const usernameDisplay = document.querySelector('.username-display');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            if (userDropdown && usernameDisplay && dropdownMenu) {
+                console.log('All dropdown elements found successfully');
+                
+                // Toggle dropdown on click with force
+                usernameDisplay.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Force toggle with direct style manipulation as backup
+                    if (userDropdown.classList.contains('active')) {
+                        userDropdown.classList.remove('active');
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-15px) scale(0.95)';
+                        dropdownMenu.style.zIndex = '99999';
+                        console.log('Dropdown closed');
+                    } else {
+                        userDropdown.classList.add('active');
+                        dropdownMenu.style.opacity = '1';
+                        dropdownMenu.style.visibility = 'visible';
+                        dropdownMenu.style.transform = 'translateY(0) scale(1)';
+                        dropdownMenu.style.zIndex = '99999';
+                        dropdownMenu.style.position = 'fixed';
+                        dropdownMenu.style.right = '1rem';
+                        dropdownMenu.style.top = '5rem';
+                        console.log('Dropdown opened');
+                    }
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target)) {
+                        userDropdown.classList.remove('active');
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-15px) scale(0.95)';
+                    }
+                });
+                
+                // Prevent dropdown from closing when clicking inside
+                dropdownMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+                
+                // Test function - you can call this in browser console
+                window.testDropdown = function() {
+                    userDropdown.classList.add('active');
+                    dropdownMenu.style.opacity = '1';
+                    dropdownMenu.style.visibility = 'visible';
+                    dropdownMenu.style.transform = 'translateY(0)';
+                    console.log('Test dropdown opened');
+                };
+                
+            } else {
+                console.error('Dropdown elements not found:', {
+                    userDropdown: !!userDropdown,
+                    usernameDisplay: !!usernameDisplay,
+                    dropdownMenu: !!dropdownMenu
+                });
+            }
+        });
+    </script>
+</body>
+</html>

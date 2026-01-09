@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Request #{{ waste_request.id }} - Smart Waste Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(0,0,0,0.1) !important;
+            backdrop-filter: blur(10px);
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+        }
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .status-pending { border-left: 4px solid #ffc107; }
+        .status-scheduled { border-left: 4px solid #0dcaf0; }
+        .status-completed { border-left: 4px solid #198754; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-recycle me-2"></i>Smart Waste Tracker - Admin
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <span class="navbar-text me-3">Admin: {{ user.first_name }} {{ user.last_name }}</span>
+                <a class="nav-link" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Request Details -->
+                <div class="card status-{{ waste_request.status }} mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>Request #{{ waste_request.id }} Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- User Information -->
+                        <div class="user-info">
+                            <h6><i class="fas fa-user me-2"></i>Resident Information</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Name:</strong> {{ waste_request.user.first_name }} {{ waste_request.user.last_name }}</p>
+                                    <p><strong>Email:</strong> {{ waste_request.user.email }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    {% if waste_request.user.profile %}
+                                        <p><strong>Phone:</strong> {{ waste_request.user.profile.phone_number }}</p>
+                                        <p><strong>Address:</strong> {{ waste_request.user.profile.address }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p><strong>Description:</strong></p>
+                                <p class="border rounded p-2 bg-light">{{ waste_request.description }}</p>
+                                
+                                <p><strong>Pickup Location:</strong></p>
+                                <p class="border rounded p-2 bg-light">{{ waste_request.location }}</p>
+                                
+                                <p><strong>Current Status:</strong>
+                                    <span class="badge bg-{% if waste_request.status == 'pending' %}warning{% elif waste_request.status == 'scheduled' %}info{% else %}success{% endif %} ms-2">
+                                        {{ waste_request.get_status_display }}
+                                    </span>
+                                </p>
+                                
+                                <p><strong>Submitted:</strong> {{ waste_request.created_at|date:"M d, Y g:i A" }}</p>
+                                
+                                {% if waste_request.updated_at != waste_request.created_at %}
+                                    <p><strong>Last Updated:</strong> {{ waste_request.updated_at|date:"M d, Y g:i A" }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Photo -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6><i class="fas fa-camera me-2"></i>Photo</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        {% if waste_request.photo %}
+                            <img src="{{ waste_request.photo.url }}" alt="Request photo" class="img-fluid rounded" style="max-height: 300px;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height: 200px; border-radius: 8px;">
+                                <div class="text-center">
+                                    <i class="fas fa-image fa-3x mb-2"></i>
+                                    <p>No photo provided</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Management Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-cogs me-2"></i>Manage Request</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                                {{ form.status }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.scheduled_date.id_for_label }}" class="form-label">Scheduled Date & Time</label>
+                                {{ form.scheduled_date }}
+                                <div class="form-text">Select when this request should be processed.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.assigned_worker.id_for_label }}" class="form-label">Assign Worker</label>
+                                {{ form.assigned_worker }}
+                                <div class="form-text">Choose a worker to handle this request.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.admin_notes.id_for_label }}" class="form-label">Admin Notes</label>
+                                {{ form.admin_notes }}
+                                <div class="form-text">Add any internal notes about this request.</div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Update Request
+                                </button>
+                                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

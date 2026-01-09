@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HOME</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+    * {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    body {
+      background:url('https://codingstella.com/wp-content/uploads/2024/01/download-5.jpeg') no-repeat;
+      background-size:cover;
+      background-position:center;
+      animation:animateBg 5s linear infinite;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    @keyframes animateBg {
+      100% {
+        filter:hue-rotate(360deg);
+      }
+    }
+    
+    /* Navbar styling - White background with black text */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 5%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #000;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .logo i {
+      color: #ff6b6b;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+    }
+    
+    .nav-links a {
+      color: #000;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+    
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: #ff0000;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-links a:hover {
+      color: #ff0000;
+    }
+    
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    
+    .login-btn {
+      background: transparent;
+      color: #000;
+      border: 1px solid #000;
+      padding: 0.6rem 1.8rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    .login-btn:hover {
+      background: #ff0000;
+      border: 1px solid #ff0000;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+    }
+    
+    .register-btn {
+      background: #000;
+      color: #fff;
+      border: 1px solid #000;
+      padding: 0.6rem 1.8rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    .register-btn:hover {
+      background: #ff0000;
+      border: 1px solid #ff0000;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+    }
+    
+    /* User dropdown styling */
+    .user-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .username-display {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #000;
+      cursor: pointer;
+      padding: 0.6rem 1.8rem;
+      border: 1px solid #000;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      background: transparent;
+      font-weight: 500;
+    }
+    
+    .username-display:hover {
+      background: #f0f0f0;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .dropdown-icon {
+      font-size: 0.8rem;
+      transition: transform 0.3s ease;
+    }
+    
+    .user-dropdown:hover .dropdown-icon {
+      transform: rotate(180deg);
+    }
+    
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      min-width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      margin-top: 0.5rem;
+    }
+    
+    .user-dropdown:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 1.5rem;
+      color: #000;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      margin: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .dropdown-item:hover {
+      background: #ff0000;
+      color: #fff;
+      transform: translateX(5px);
+    }
+    
+    /* Mobile menu button */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 30px;
+      height: 21px;
+      cursor: pointer;
+    }
+    
+    .menu-toggle span {
+      height: 3px;
+      width: 100%;
+      background-color: #000;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+    
+    /* Hero section */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #fff;
+    }
+    
+    .hero h1 {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+    
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+    
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    
+    .cta-btn {
+      padding: 0.9rem 2.2rem;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .cta-primary {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .cta-primary:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .cta-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #fff;
+    }
+    
+    .cta-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-3px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    
+    /* Features section */
+    .features {
+      padding: 5rem 2rem;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .features h2 {
+      text-align: center;
+      color: #fff;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .feature-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .feature-card i {
+      font-size: 2.8rem;
+      margin-bottom: 1.5rem;
+      color: #fff;
+    }
+    
+    .feature-card h3 {
+      color: #fff;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+    
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.6;
+    }
+    
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2.5rem;
+      color: rgba(255, 255, 255, 0.7);
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 900px) {
+      .nav-links {
+        gap: 1.5rem;
+      }
+      
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+      
+      .nav-links {
+        position: fixed;
+        top: 70px;
+        left: -100%;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.1);
+        padding: 2rem 0;
+        gap: 2rem;
+      }
+      
+      .nav-links.active {
+        left: 0;
+      }
+      
+      .nav-buttons {
+        display: none;
+      }
+      
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .cta-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="#" class="logo">
+      <i class="fas fa-recycle"></i>
+      <span>WASTE TRACKER</span>
+    </a>
+    
+    <div class="nav-links">
+      <a href="#">HOME</a>
+      <a href="#">CONTACT</a>
+    </div>
+    
+    <div class="nav-buttons">
+      {% if user.is_authenticated %}
+        <div class="user-dropdown">
+          <div class="username-display">
+            <i class="fas fa-user-circle"></i>
+            <span>{{ user.username }}</span>
+            <i class="fas fa-chevron-down dropdown-icon"></i>
+          </div>
+          <div class="dropdown-menu">
+            <a href="{% url 'logout' %}" class="dropdown-item">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="login-btn">LOGIN</a>
+        <a href="{% url 'register' %}" class="register-btn">REGISTER</a>
+      {% endif %}
+    </div>
+    
+    <div class="menu-toggle" id="mobile-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </nav>
+  
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Smart Waste Collection Tracker</h1>
+    <p>Streamline your waste collection process with our intelligent tracking system. Residents can easily request pickup services while administrators efficiently manage scheduling and assignments.</p>
+    <div class="cta-buttons">
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin_dashboard' %}" class="cta-btn cta-primary">Go to Admin Dashboard</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="cta-btn cta-primary">Go to Dashboard</a>
+        {% endif %}
+        <a href="#" class="cta-btn cta-secondary">Learn More</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="cta-btn cta-primary">Login</a>
+        <a href="#" class="cta-btn cta-secondary">Learn More</a>
+      {% endif %}
+    </div>
+  </section>
+  
+  
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Mobile menu toggle functionality
+    const mobileMenu = document.getElementById('mobile-menu');
+    const navLinks = document.querySelector('.nav-links');
+    
+    mobileMenu.addEventListener('click', function() {
+      mobileMenu.classList.toggle('active');
+      navLinks.classList.toggle('active');
+    });
+    
+    // Add animation to navbar on scroll
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(255, 255, 255, 1)';
+        navbar.style.padding = '1rem 5%';
+      } else {
+        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+        navbar.style.padding = '1.2rem 5%';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Waste Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, rgba(220,53,69,0.15) 0%, rgba(108,117,125,0.25) 100%) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            padding: 1rem 0;
+            position: relative;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            color: #dc3545 !important;
+            transform: translateY(-1px);
+        }
+        
+        .navbar-brand i {
+            color: #dc3545;
+            margin-right: 0.5rem;
+            font-size: 1.6rem;
+            animation: spin 20s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+        }
+        .stats-card {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .stats-card .card-body {
+            padding: 2rem;
+        }
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .request-item {
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+        .request-item:hover {
+            transform: translateY(-2px);
+        }
+        .status-pending { border-left: 4px solid #ffc107; }
+        .status-scheduled { border-left: 4px solid #0dcaf0; }
+        .status-completed { border-left: 4px solid #198754; }
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* User dropdown styling */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+            z-index: 10000;
+        }
+        
+        .username-display {
+            display: flex;
+            align-items: center;
+            color: #fff;
+            cursor: pointer;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .username-display:hover {
+            background: linear-gradient(145deg, rgba(220,53,69,0.3), rgba(220,53,69,0.1));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220,53,69,0.3);
+            border-color: rgba(220,53,69,0.5);
+        }
+        
+        .username-display i.fa-user-shield {
+            font-size: 1.8rem;
+            margin-right: 0.8rem;
+            color: #dc3545;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .dropdown-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .user-dropdown:hover .dropdown-icon {
+            transform: rotate(180deg);
+        }
+        
+        .dropdown-menu {
+            position: fixed !important;
+            top: auto !important;
+            right: 1rem !important;
+            background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(248,249,250,0.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(220,53,69,0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 10px 20px rgba(220,53,69,0.1);
+            min-width: 300px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-15px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 99999 !important;
+            margin-top: 5rem;
+            display: block;
+            overflow: visible;
+        }
+        
+        .user-dropdown:hover .dropdown-menu,
+        .user-dropdown.active .dropdown-menu {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) scale(1) !important;
+        }
+        
+        .dropdown-item-header {
+            padding: 1rem 1.5rem 0.5rem;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            margin: 0.5rem;
+            margin-bottom: 0;
+        }
+        
+        .dropdown-item-header {
+            padding: 1.5rem 1.8rem 1rem;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 1rem;
+            border-bottom: 2px solid rgba(220,53,69,0.1);
+            margin: 0;
+            background: linear-gradient(90deg, rgba(220,53,69,0.05), transparent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.2rem 1.8rem;
+            color: #2c3e50;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 0;
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220,53,69,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: #fff;
+            transform: translateX(8px);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.2);
+        }
+        
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+        
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-recycle me-2"></i>Smart Waste Tracker - Admin
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="user-dropdown">
+                    <div class="username-display">
+                        <i class="fas fa-user-shield me-2"></i>
+                        <span>{{ user.username }}</span>
+                        <i class="fas fa-chevron-down dropdown-icon ms-2"></i>
+                    </div>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-item-header">
+                            Admin: {% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+                        </div>
+                        <a href="{% url 'logout' %}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Statistics Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="stats-number text-warning">{{ pending_requests.count }}</div>
+                        <div>Pending Requests</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="stats-number text-info">{{ scheduled_requests.count }}</div>
+                        <div>Scheduled</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="stats-number text-success">{{ completed_requests.count }}</div>
+                        <div>Completed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="stats-number text-primary">{{ all_requests.count }}</div>
+                        <div>Total Requests</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs for different request statuses -->
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="requestTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+                            <i class="fas fa-clock text-warning"></i> Pending ({{ pending_requests.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="scheduled-tab" data-bs-toggle="tab" data-bs-target="#scheduled" type="button" role="tab">
+                            <i class="fas fa-calendar-alt text-info"></i> Scheduled ({{ scheduled_requests.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab">
+                            <i class="fas fa-check-circle text-success"></i> Completed ({{ completed_requests.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">
+                            <i class="fas fa-list text-primary"></i> All ({{ all_requests.count }})
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="requestTabsContent">
+                    <!-- Pending Requests -->
+                    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+                        {% for request in pending_requests %}
+                            {% include 'request_item.html' with request=request %}
+                        {% empty %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                                <p>No pending requests.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Scheduled Requests -->
+                    <div class="tab-pane fade" id="scheduled" role="tabpanel">
+                        {% for request in scheduled_requests %}
+                            {% include 'request_item.html' with request=request %}
+                        {% empty %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-calendar-times fa-3x mb-3 opacity-50"></i>
+                                <p>No scheduled requests.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Completed Requests -->
+                    <div class="tab-pane fade" id="completed" role="tabpanel">
+                        {% for request in completed_requests %}
+                            {% include 'request_item.html' with request=request %}
+                        {% empty %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-check-circle fa-3x mb-3 opacity-50"></i>
+                                <p>No completed requests.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- All Requests -->
+                    <div class="tab-pane fade" id="all" role="tabpanel">
+                        {% for request in all_requests %}
+                            {% include 'request_item.html' with request=request %}
+                        {% empty %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                                <p>No requests found.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Robust user dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const userDropdown = document.querySelector('.user-dropdown');
+            const usernameDisplay = document.querySelector('.username-display');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            if (userDropdown && usernameDisplay && dropdownMenu) {
+                console.log('Admin dropdown elements found successfully');
+                
+                // Toggle dropdown on click with force
+                usernameDisplay.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Force toggle with direct style manipulation as backup
+                    if (userDropdown.classList.contains('active')) {
+                        userDropdown.classList.remove('active');
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-15px) scale(0.95)';
+                        dropdownMenu.style.zIndex = '99999';
+                        console.log('Admin dropdown closed');
+                    } else {
+                        userDropdown.classList.add('active');
+                        dropdownMenu.style.opacity = '1';
+                        dropdownMenu.style.visibility = 'visible';
+                        dropdownMenu.style.transform = 'translateY(0) scale(1)';
+                        dropdownMenu.style.zIndex = '99999';
+                        dropdownMenu.style.position = 'fixed';
+                        dropdownMenu.style.right = '1rem';
+                        dropdownMenu.style.top = '5rem';
+                        console.log('Admin dropdown opened');
+                    }
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target)) {
+                        userDropdown.classList.remove('active');
+                        dropdownMenu.style.opacity = '0';
+                        dropdownMenu.style.visibility = 'hidden';
+                        dropdownMenu.style.transform = 'translateY(-15px) scale(0.95)';
+                    }
+                });
+                
+                // Prevent dropdown from closing when clicking inside
+                dropdownMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+                
+            } else {
+                console.error('Admin dropdown elements not found:', {
+                    userDropdown: !!userDropdown,
+                    usernameDisplay: !!usernameDisplay,
+                    dropdownMenu: !!dropdownMenu
+                });
+            }
+        });
+    </script>
+</body>
+</html>

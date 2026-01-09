@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Waste Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+
+        body {
+            background: url('https://codingstella.com/wp-content/uploads/2024/01/download-5.jpeg') no-repeat;
+            background-size: cover;
+            background-position: center;
+            animation: animateBg 5s linear infinite;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        @keyframes animateBg {
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .register-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .register-header h2 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .register-header p {
+            color: #666;
+            margin: 0;
+        }
+        .form-floating {
+            margin-bottom: 20px;
+        }
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .username-available {
+            color: #28a745;
+        }
+        .username-unavailable {
+            color: #dc3545;
+        }
+        .username-checking {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <h2><i class="fas fa-recycle text-primary me-2"></i>Join Smart Waste Tracker</h2>
+                <p>Create your account to get started</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Display form validation errors -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+                
+                <div class="form-floating mb-3">
+                    {{ form.username }}
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <div id="username-feedback" class="form-text mt-1" style="min-height: 20px;"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    {{ form.first_name }}
+                    <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                    {% if form.first_name.errors %}
+                        {% for error in form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-floating mb-3">
+                    {{ form.last_name }}
+                    <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    {% if form.last_name.errors %}
+                        {% for error in form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-floating mb-3">
+                    {{ form.email }}
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    {% if form.email.errors %}
+                        {% for error in form.email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-floating mb-3">
+                    {{ form.phone_number }}
+                    <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                    {% if form.phone_number.errors %}
+                        {% for error in form.phone_number.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+
+                <div class="form-floating mb-3">
+                    {{ form.password1 }}
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {% if form.password1.errors %}
+                        {% for error in form.password1.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-floating mb-4">
+                    {{ form.password2 }}
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {% if form.password2.errors %}
+                        {% for error in form.password2.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-register">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+
+                <div class="login-link">
+                    Already have an account? <a href="{% url 'login' %}">Sign in here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let usernameTimeout;
+        const usernameInput = document.getElementById('id_username');
+        const usernameFeedback = document.getElementById('username-feedback');
+        
+        if (usernameInput) {
+            usernameInput.addEventListener('input', function() {
+                const username = this.value.trim();
+                
+                // Clear previous timeout
+                clearTimeout(usernameTimeout);
+                
+                if (username.length === 0) {
+                    usernameFeedback.innerHTML = '';
+                    return;
+                }
+                
+                if (username.length < 3) {
+                    usernameFeedback.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Username must be at least 3 characters';
+                    usernameFeedback.className = 'form-text mt-1 username-unavailable';
+                    return;
+                }
+                
+                // Show checking status
+                usernameFeedback.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking availability...';
+                usernameFeedback.className = 'form-text mt-1 username-checking';
+                
+                // Delay the request to avoid too many calls
+                usernameTimeout = setTimeout(() => {
+                    fetch(`{% url 'check_username' %}?username=${encodeURIComponent(username)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.available) {
+                                usernameFeedback.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+                                usernameFeedback.className = 'form-text mt-1 username-available';
+                            } else {
+                                usernameFeedback.innerHTML = '<i class="fas fa-times-circle"></i> ' + data.message;
+                                usernameFeedback.className = 'form-text mt-1 username-unavailable';
+                            }
+                        })
+                        .catch(error => {
+                            usernameFeedback.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error checking username';
+                            usernameFeedback.className = 'form-text mt-1 username-unavailable';
+                        });
+                }, 500); // 500ms delay
+            });
+        }
+    </script>
+</body>
+</html>
